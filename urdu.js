@@ -1,5 +1,3 @@
-cd ~/Urdu
-cat > urdu.js << 'EOF'
 const chapterData = {
   ch1: {
     title: "1. ڈپٹی نذیر احمد کی کہانی",
@@ -747,9 +745,3 @@ const chapterData = {
     ]
   }
 };
-EOF
-node --check urdu.js && echo "SYNTAX OK ✅"
-sed -i 's|urdu.js?v=[0-9]*|urdu.js?v=1|g' Chapterwise.html
-git add urdu.js Chapterwise.html
-git commit -m "Add complete Urdu MCQ data (Lessons 1 to 32) with answer keys"
-git push -u origin main
