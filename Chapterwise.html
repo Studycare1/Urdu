@@ -278,27 +278,75 @@ let timeLeft = 0;
 let timerInterval = null;
 let submitted = false;
 
-document.addEventListener('DOMContentLoaded', () => {
-    const savedName = localStorage.getItem('studycare_username');
-    if (savedName) {
-        userName = savedName;
-        document.getElementById('name-input-container').classList.add('hidden');
-        document.getElementById('welcome-message').classList.remove('hidden');
-        document.getElementById('display-username').innerText = userName;
-    }
 
+// ---- Device-based user identification ----
+function getDeviceId() {
+    const parts = [
+        navigator.userAgent || '',
+        navigator.platform || '',
+        screen.width + 'x' + screen.height,
+        screen.colorDepth || '',
+        new Date().getTimezoneOffset(),
+        navigator.language || '',
+        navigator.hardwareConcurrency || '',
+        navigator.deviceMemory || ''
+    ];
+    const raw = parts.join('|');
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        hash = ((hash << 5) - hash) + ch;
+        hash |= 0;
+    }
+    return 'urdu_' + Math.abs(hash).toString(36);
+}
+function getSavedNameForDevice() {
+    const devId = getDeviceId();
+    try {
+        const all = JSON.parse(localStorage.getItem('studycare_urdu_users_by_device') || '{}');
+        return all[devId] || '';
+    } catch(e) { return ''; }
+}
+function saveNameForDevice(name) {
+    const devId = getDeviceId();
+    try {
+        const all = JSON.parse(localStorage.getItem('studycare_urdu_users_by_device') || '{}');
+        all[devId] = name;
+        localStorage.setItem('studycare_urdu_users_by_device', JSON.stringify(all));
+    } catch(e) {}
+}
+function showWelcome(name) {
+    document.getElementById('name-input-container').classList.add('hidden');
+    document.getElementById('welcome-message').classList.remove('hidden');
+    document.getElementById('display-username').innerText = name;
+}
+document.addEventListener('DOMContentLoaded', () => {
+    localStorage.removeItem('studycare_username');
+    const savedForThisDevice = getSavedNameForDevice();
+    if (savedForThisDevice) {
+        userName = savedForThisDevice;
+        showWelcome(savedForThisDevice);
+    } else {
+        document.getElementById('name-input-container').classList.remove('hidden');
+        document.getElementById('welcome-message').classList.add('hidden');
+        const inp = document.getElementById('username');
+        if (inp) inp.value = '';
+    }
     const listContainer = document.getElementById('chapters-list');
     let html = '';
     for (const key in chapterData) {
         const ch = chapterData[key];
         const qCount = ch.questions.length;
-        const mins = qCount;
+        const totalSec = qCount * 30;
+        const mm = Math.floor(totalSec / 60);
+        const ss = totalSec % 60;
+        const timeStr = ss === 0 ? `${mm} Mins` : `${mm}m ${ss}s`;
         html += `
             <button class="chapter-btn" onclick="startChapter('${key}')">
                 <div class="flex justify-between items-center">
                     <div>
                         <h3 class="font-extrabold text-lg text-ink">${ch.title}</h3>
-                        <p class="text-sm text-slate-500 font-medium">${qCount} Questions • ${mins} Mins</p>
+                        <p class="text-sm text-slate-500 font-medium">${qCount} Questions • ${timeStr}</p>
                     </div>
                     <span class="text-primary font-black text-2xl">←</span>
                 </div>
@@ -307,6 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     listContainer.innerHTML = html;
 });
+
 
 function startChapter(ch) {
     const nameInput = document.getElementById('username');
@@ -317,7 +366,7 @@ function startChapter(ch) {
 
     if (nameInput && nameInput.value.trim()) {
         userName = nameInput.value.trim();
-        localStorage.setItem('studycare_username', userName);
+        saveNameForDevice(userName);
         document.getElementById('name-input-container').classList.add('hidden');
         document.getElementById('welcome-message').classList.remove('hidden');
         document.getElementById('display-username').innerText = userName;
