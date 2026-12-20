@@ -856,3 +856,174 @@ function renderEntry(id, data) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const isToday = entryDate && entryDate >= today;
+
+  div.innerHTML = `
+    <div class="entry-summary">
+      <div>
+        <div class="entry-name">
+          ${escapeHtml(data.name || "—")}
+          ${isToday ? '<span class="badge badge-today">Aaj</span>' : ""}
+        </div>
+        <div class="entry-time">${escapeHtml(data.phone || "")}</div>
+      </div>
+      <div class="entry-time">${escapeHtml(time)}</div>
+    </div>
+    <div class="entry-detail">
+      <div><strong>Email:</strong> ${escapeHtml(data.email || "—")}</div>
+      <div><strong>Message:</strong> ${escapeHtml(data.message || "—")}</div>
+      <div><strong>Consent:</strong> ${data.consent ? "✅ Haan" : "❌ Nahi"}</div>
+      <div><strong>Selfie:</strong> ${photos.length > 0 ? `✅ ${photos.length} photos` : "❌ Nahi"}</div>
+      <div><strong>User Agent:</strong><br>${escapeHtml(device.userAgent || "—")}</div>
+      <div><strong>Language:</strong> ${escapeHtml(device.language || "—")}</div>
+      <div><strong>Platform:</strong> ${escapeHtml(device.platform || "—")}</div>
+      <div><strong>Screen:</strong> ${escapeHtml(device.screenSize || "—")}</div>
+      <div><strong>Viewport:</strong> ${escapeHtml(device.viewportSize || "—")}</div>
+      <div><strong>Timezone:</strong> ${escapeHtml(device.timezone || "—")}</div>
+      <div><strong>Referrer:</strong> ${escapeHtml(device.referrer || "—")}</div>
+      ${photos.length > 0 ? `
+        <div style="margin-top:10px;">
+          <strong>Photos:</strong>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            ${photos.map((p, i) => `<img class="entry-photo" src="${p}" alt="Selfie ${i+1}" style="width:100%;">`).join("")}
+          </div>
+        </div>
+      ` : ""}
+      <button class="logout-btn" data-delete="${id}" style="margin-top:12px; background:linear-gradient(180deg,#ff6b60,#ff3b30 55%,#b00020); box-shadow:0 4px 0 #8a0018, 0 6px 14px rgba(255,59,48,0.35);">Delete (Photos + Data)</button>
+    </div>
+  `;
+
+  div.querySelector(".entry-summary").addEventListener("click", () => {
+    div.querySelector(".entry-detail").classList.toggle("show");
+  });
+
+  div.querySelector("[data-delete]").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!confirm("Ye entry aur photos permanently delete karein?")) return;
+    try {
+      await deleteDoc(doc(db, "submissions", id));
+      allEntries = allEntries.filter(e => e.id !== id);
+      div.remove();
+      updateStats();
+      if (entriesEl.children.length === 0) {
+        entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
+      }
+    } catch (err) {
+      alert("Delete fail: " + err.message);
+    }
+  });
+
+  return div;
+}
+
+// ================= SEARCH =================
+const searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("input", () => {
+  const term = searchInput.value.trim().toLowerCase();
+  if (!term) { renderEntries(allEntries); return; }
+  const filtered = allEntries.filter(({ data }) =>
+    (data.name || "").toLowerCase().includes(term) ||
+    (data.phone || "").toLowerCase().includes(term) ||
+    (data.email || "").toLowerCase().includes(term)
+  );
+  renderEntries(filtered);
+});
+
+// ================= CSV EXPORT =================
+document.getElementById("exportBtn").addEventListener("click", () => {
+  if (allEntries.length === 0) { alert("Koi data nahi export karne ke liye."); return; }
+
+  const rows = [["Name", "Phone", "Email", "Message", "Photos", "Time", "User Agent", "Screen", "Timezone"]];
+  allEntries.forEach(({ data }) => {
+    const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "";
+    rows.push([
+      data.name || "",
+      data.phone || "",
+      data.email || "",
+      data.message || "",
+      data.photos?.length || 0,
+      time,
+      data.deviceInfo?.userAgent || "",
+      data.deviceInfo?.screenSize || "",
+      data.deviceInfo?.timezone || ""
+    ]);
+  });
+
+  const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `submissions-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ================= TABS =================
+const tabEntries = document.getElementById("tabEntries");
+const tabEvents = document.getElementById("tabEvents");
+
+tabEntries.addEventListener("click", () => {
+  tabEntries.style.background = "linear-gradient(180deg,#2a95f5,#0071e3 55%,#005bb5)";
+  tabEvents.style.background = "linear-gradient(180deg,#8a8a90,#6e6e73)";
+  entriesTab.classList.remove("hidden");
+  eventsEl.classList.add("hidden");
+  loadEntries();
+});
+
+tabEvents.addEventListener("click", () => {
+  tabEntries.style.background = "linear-gradient(180deg,#8a8a90,#6e6e73)";
+  tabEvents.style.background = "linear-gradient(180deg,#2a95f5,#0071e3 55%,#005bb5)";
+  entriesTab.classList.add("hidden");
+  eventsEl.classList.remove("hidden");
+  loadEvents();
+});
+
+async function loadEvents() {
+  eventsEl.innerHTML = "<p class='empty'>Loading…</p>";
+  try {
+    const q = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(200));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      eventsEl.innerHTML = "<p class='empty'>Koi activity nahi hai abhi.</p>";
+      return;
+    }
+    eventsEl.innerHTML = "";
+    snap.forEach((docSnap) => {
+      eventsEl.appendChild(renderEvent(docSnap.data()));
+    });
+  } catch (err) {
+    console.error(err);
+    eventsEl.innerHTML = `<p class="empty">Error: ${err.message}</p>`;
+  }
+}
+
+function renderEvent(data) {
+  const div = document.createElement("div");
+  div.className = "event-log";
+
+  const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "N/A";
+  const device = data.deviceInfo || {};
+
+  div.innerHTML = `
+    <span class="event-type event-${escapeHtml(data.event || "unknown")}">${escapeHtml(data.event || "—")}</span>
+    <span class="event-time">${escapeHtml(time)}</span>
+    <div style="margin-top:8px; font-size:12px; color:#6e6e73;">
+      ${escapeHtml(device.userAgent || "—")}<br>
+      Screen: ${escapeHtml(device.screenSize || "—")} | Lang: ${escapeHtml(device.language || "—")} | TZ: ${escapeHtml(device.timezone || "—")}
+    </div>
+  `;
+  return div;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  showView(formView);
+});
+</script>
+</body>
+</html>
