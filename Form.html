@@ -6,84 +6,262 @@
 <title>Contact Form</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-1: #eef2f7;
+    --bg-2: #dbe4f0;
+    --card: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(255, 255, 255, 0.9);
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --primary: #0071e3;
+    --primary-dark: #005bb5;
+    --green: #34c759;
+    --green-dark: #248a3d;
+    --danger: #ff3b30;
+    --danger-dark: #b00020;
+    --shadow-soft: 0 10px 30px rgba(31, 38, 135, 0.12);
+    --shadow-deep: 0 18px 50px rgba(31, 38, 135, 0.22);
+  }
+
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f5f5f7;
-    color: #1d1d1f;
+    background:
+      radial-gradient(circle at 15% 20%, #ffffff 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, #cfe0ff 0%, transparent 50%),
+      linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    background-attachment: fixed;
+    color: var(--text);
     min-height: 100vh;
-    padding: 20px;
+    padding: 24px 16px 40px;
+    -webkit-font-smoothing: antialiased;
+    perspective: 1200px;
   }
-  .container { max-width: 460px; margin: 0 auto; }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    animation: floatIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(24px) rotateX(6deg); }
+    to { opacity: 1; transform: translateY(0) rotateX(0); }
+  }
+
+  /* ================= 3D GLASS CARD ================= */
   .card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-    padding: 28px 24px;
+    position: relative;
+    background: var(--card);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 30px 24px 26px;
+    box-shadow:
+      var(--shadow-deep),
+      inset 0 1px 0 rgba(255,255,255,0.9),
+      inset 0 -1px 0 rgba(0,0,0,0.04);
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
   }
-  h1 { font-size: 20px; margin-bottom: 8px; }
-  .sub { font-size: 13px; color: #6e6e73; margin-bottom: 20px; line-height: 1.5; }
-  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; margin-top: 14px; }
-  input[type="text"], input[type="tel"], input[type="email"], textarea {
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 55%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    box-shadow: 0 24px 60px rgba(31, 38, 135, 0.26), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin-bottom: 8px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.55;
+  }
+
+  /* ================= INPUTS (3D inset) ================= */
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 7px;
+    margin-top: 16px;
+    color: #333;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
     width: 100%;
-    padding: 12px;
+    padding: 13px 14px;
     font-size: 15px;
-    border: 1px solid #d2d2d7;
-    border-radius: 10px;
-    background: #fff;
+    border: 1px solid rgba(180, 190, 205, 0.55);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(245,248,252,0.9));
     font-family: inherit;
+    color: var(--text);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.06),
+      inset 0 -1px 0 rgba(255,255,255,0.8),
+      0 1px 0 rgba(255,255,255,0.7);
+    transition: all 0.2s ease;
   }
-  input:focus, textarea:focus { outline: none; border-color: #0071e3; }
-  textarea { min-height: 80px; resize: vertical; }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.04),
+      0 0 0 4px rgba(0, 113, 227, 0.15);
+    transform: translateY(-1px);
+  }
+
+  textarea { min-height: 84px; resize: vertical; }
+
+  /* ================= CONSENT ================= */
   .consent {
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    background: #f0f7ff;
-    border: 1px solid #cce4ff;
-    border-radius: 10px;
-    padding: 12px;
-    margin-top: 18px;
-    font-size: 13px;
-    line-height: 1.5;
+    background: linear-gradient(135deg, rgba(0,113,227,0.08), rgba(0,113,227,0.02));
+    border: 1px solid rgba(0,113,227,0.18);
+    border-radius: 14px;
+    padding: 13px;
+    margin-top: 20px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
   }
-  .consent input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+
+  .consent input {
+    margin-top: 2px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+  }
+
+  /* ================= 3D BUTTONS ================= */
   button {
     width: 100%;
     padding: 14px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.2px;
     border: none;
-    border-radius: 10px;
-    background: #0071e3;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #2a95f5 0%, var(--primary) 55%, var(--primary-dark) 100%);
     color: #fff;
     cursor: pointer;
     margin-top: 18px;
+    box-shadow:
+      0 6px 0 var(--primary-dark),
+      0 10px 20px rgba(0, 113, 227, 0.35),
+      inset 0 1px 0 rgba(255,255,255,0.45);
+    transform: translateY(0);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
   }
-  button:active { background: #005bb5; }
-  button:disabled { background: #c7c7cc; cursor: not-allowed; }
+
+  button:hover { filter: brightness(1.05); }
+
+  button:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 var(--primary-dark),
+      0 4px 10px rgba(0, 113, 227, 0.3),
+      inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+
+  button:disabled {
+    background: linear-gradient(180deg, #d6d6db, #bfbfc6);
+    box-shadow: 0 4px 0 #9a9aa2, 0 6px 12px rgba(0,0,0,0.12);
+    cursor: not-allowed;
+    filter: none;
+    transform: translateY(2px);
+  }
+
+  /* Green selfie button */
+  #startCameraBtn {
+    background: linear-gradient(180deg, #5be07c 0%, var(--green) 55%, var(--green-dark) 100%);
+    box-shadow: 0 6px 0 var(--green-dark), 0 10px 20px rgba(52, 199, 89, 0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+  }
+  #startCameraBtn:active {
+    box-shadow: 0 2px 0 var(--green-dark), 0 4px 10px rgba(52, 199, 89, 0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+
+  /* Admin button */
+  .admin-btn {
+    background: linear-gradient(180deg, #ffffff, #e8ecf3);
+    color: #1d1d1f;
+    font-size: 13.5px;
+    padding: 12px;
+    margin-top: 26px;
+    border: 1px solid rgba(190, 198, 212, 0.8);
+    box-shadow: 0 5px 0 #c3cad6, 0 8px 18px rgba(0,0,0,0.08), inset 0 1px 0 #fff;
+  }
+  .admin-btn:active {
+    box-shadow: 0 2px 0 #c3cad6, 0 4px 10px rgba(0,0,0,0.08), inset 0 1px 0 #fff;
+  }
+
+  .logout-btn {
+    width: auto;
+    padding: 9px 16px;
+    font-size: 13px;
+    margin: 0;
+    background: linear-gradient(180deg, #8a8a90, #6e6e73);
+    box-shadow: 0 4px 0 #4f4f54, 0 6px 14px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .logout-btn:active {
+    box-shadow: 0 2px 0 #4f4f54, 0 3px 8px rgba(0,0,0,0.16);
+  }
+
+  /* ================= STATUS ================= */
   .status {
     margin-top: 16px;
     font-size: 13px;
-    padding: 12px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
     display: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
   }
   .status.show { display: block; }
-  .status.error { background: #ffe5e5; color: #b00020; }
-  .status.success { background: #e5f7e9; color: #0a7a2f; }
-  .status.info { background: #f0f7ff; color: #005bb5; }
-  .status.warn { background: #fff4e5; color: #b26a00; }
-  .privacy-link { font-size: 12px; color: #0071e3; text-decoration: none; }
+  .status.error { background: #ffe5e5; color: var(--danger-dark); border: 1px solid #ffc9c9; }
+  .status.success { background: #e5f7e9; color: #0a7a2f; border: 1px solid #b8ecc6; }
+  .status.info { background: #f0f7ff; color: var(--primary-dark); border: 1px solid #cce4ff; }
+
+  .privacy-link { font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600; }
   .privacy-link:hover { text-decoration: underline; }
   .hidden { display: none !important; }
 
+  /* ================= CAMERA ================= */
   #cameraBox {
-    margin-top: 10px;
-    border-radius: 10px;
+    margin-top: 12px;
+    border-radius: 16px;
     overflow: hidden;
     background: #000;
     display: none;
     position: relative;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.15);
   }
   #cameraBox.show { display: block; }
   #cameraVideo {
@@ -92,39 +270,35 @@
     transform: scaleX(-1);
   }
 
+  /* ================= ADMIN ================= */
   .admin-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .admin-header h1 { margin: 0; }
-  .logout-btn {
-    width: auto;
-    padding: 8px 16px;
-    font-size: 13px;
-    margin: 0;
-    background: #6e6e73;
-  }
 
-  /* Stats */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .stat-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 14px 10px;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 8px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 20px rgba(31,38,135,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
+    transition: transform 0.25s ease;
   }
-  .stat-number { font-size: 22px; font-weight: 700; color: #0071e3; }
-  .stat-label { font-size: 11px; color: #6e6e73; margin-top: 4px; }
+  .stat-card:hover { transform: translateY(-3px) rotateX(4deg); }
+  .stat-number { font-size: 22px; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
 
-  /* Search + filter */
   .toolbar {
     display: flex;
     gap: 8px;
@@ -132,93 +306,120 @@
   }
   .toolbar input {
     flex: 1;
-    padding: 10px 12px;
+    padding: 11px 13px;
     font-size: 14px;
-    border: 1px solid #d2d2d7;
-    border-radius: 10px;
+    border: 1px solid rgba(180,190,205,0.55);
+    border-radius: 12px;
     font-family: inherit;
+    background: rgba(255,255,255,0.85);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
   }
   .toolbar button {
     width: auto;
-    padding: 10px 14px;
+    padding: 11px 14px;
     font-size: 13px;
     margin: 0;
+    border-radius: 12px;
   }
 
   .entry {
-    background: #fff;
-    border-radius: 12px;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
     padding: 16px;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 14px;
+    box-shadow: 0 10px 24px rgba(31,38,135,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
     cursor: pointer;
-    transition: box-shadow 0.2s;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transform-style: preserve-3d;
   }
-  .entry:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .entry:hover {
+    transform: translateY(-4px) rotateX(3deg);
+    box-shadow: 0 16px 34px rgba(31,38,135,0.2), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
   .entry-summary {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
   }
-  .entry-name { font-weight: 600; font-size: 15px; }
-  .entry-time { font-size: 12px; color: #6e6e73; }
+  .entry-name { font-weight: 700; font-size: 15px; }
+  .entry-time { font-size: 12px; color: var(--muted); }
   .entry-detail {
     margin-top: 14px;
     padding-top: 14px;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid rgba(0,0,0,0.06);
     font-size: 13px;
     line-height: 1.7;
     display: none;
   }
-  .entry-detail.show { display: block; }
-  .entry-detail strong { display: inline-block; min-width: 110px; color: #6e6e73; }
-  .entry-photo { max-width: 100%; border-radius: 10px; margin-top: 10px; }
-  .empty { text-align: center; color: #6e6e73; padding: 40px 20px; font-size: 14px; }
+  .entry-detail.show { display: block; animation: expandIn 0.3s ease; }
+  @keyframes expandIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .entry-detail strong { display: inline-block; min-width: 110px; color: var(--muted); }
+  .entry-photo {
+    max-width: 100%;
+    border-radius: 12px;
+    margin-top: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    transition: transform 0.25s ease;
+  }
+  .entry-photo:hover { transform: scale(1.03); }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
 
   .badge {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 6px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     margin-left: 6px;
   }
-  .badge-dup { background: #ffe5e5; color: #b00020; }
+  .badge-dup { background: #ffe5e5; color: var(--danger-dark); }
   .badge-today { background: #e5f7e9; color: #0a7a2f; }
 
-  .admin-btn {
-    background: #f0f0f0;
-    color: #1d1d1f;
-    font-size: 13px;
-    padding: 10px;
-    margin-top: 24px;
-    border: 1px solid #d2d2d7;
-  }
-  .admin-btn:active { background: #e0e0e0; }
-
   .event-log {
-    background: #fff;
-    border-radius: 12px;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
     padding: 16px;
     margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 20px rgba(31,38,135,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
     font-size: 13px;
+    transition: transform 0.25s ease;
   }
+  .event-log:hover { transform: translateY(-2px); }
+
   .event-type {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 6px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     margin-right: 6px;
   }
   .event-page_view { background: #e5f7e9; color: #0a7a2f; }
-  .event-form_open { background: #f0f7ff; color: #005bb5; }
+  .event-form_open { background: #f0f7ff; color: var(--primary-dark); }
   .event-selfie_click { background: #fff4e5; color: #b26a00; }
   .event-selfie_captured { background: #fff4e5; color: #b26a00; }
   .event-form_submit { background: #e5f7e9; color: #0a7a2f; }
-  .event-time { font-size: 11px; color: #6e6e73; }
+  .event-time { font-size: 11px; color: var(--muted); }
+
+  /* Tabs */
+  .tabs { margin-bottom: 16px; display: flex; gap: 8px; }
+  .tabs button {
+    width: auto;
+    display: inline-block;
+    padding: 9px 16px;
+    font-size: 13px;
+    margin: 0;
+    border-radius: 12px;
+  }
 </style>
 </head>
 <body>
@@ -245,7 +446,7 @@
     <p class="sub" style="margin-bottom: 8px; font-size: 12px;">
       Camera permission dein toh 1 second mein 2 photos auto-capture hongi, warna form bina photo ke submit ho jayega.
     </p>
-    <button id="startCameraBtn" type="button" style="background:#34c759; margin-top:0;">
+    <button id="startCameraBtn" type="button">
       📷 Selfie Lein
     </button>
 
@@ -277,7 +478,6 @@
     <button id="logoutBtn" class="logout-btn">Logout</button>
   </div>
 
-  <!-- Stats -->
   <div id="statsGrid" class="stats-grid">
     <div class="stat-card">
       <div class="stat-number" id="statTotal">—</div>
@@ -293,15 +493,15 @@
     </div>
   </div>
 
-  <div style="margin-bottom: 16px;">
-    <button id="tabEntries" style="width:auto; display:inline-block; padding:8px 16px; font-size:13px; margin:0 4px 0 0; background:#0071e3;">📋 Submissions</button>
-    <button id="tabEvents" style="width:auto; display:inline-block; padding:8px 16px; font-size:13px; margin:0; background:#6e6e73;">📈 Activity Log</button>
+  <div class="tabs">
+    <button id="tabEntries">📋 Submissions</button>
+    <button id="tabEvents" style="background:linear-gradient(180deg,#8a8a90,#6e6e73); box-shadow:0 5px 0 #4f4f54, 0 8px 18px rgba(0,0,0,0.18);">📈 Activity Log</button>
   </div>
 
   <div id="entriesTab">
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="Naam ya phone se dhundein…">
-      <button id="exportBtn" type="button" style="background:#34c759;">⬇️ CSV</button>
+      <button id="exportBtn" type="button" style="background:linear-gradient(180deg,#5be07c,#34c759 55%,#248a3d); box-shadow:0 5px 0 #248a3d, 0 8px 18px rgba(52,199,89,0.35);">⬇️ CSV</button>
     </div>
     <div id="entries"></div>
   </div>
@@ -311,7 +511,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, deleteDoc, limit, where }
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, deleteDoc, limit }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAnalytics, logEvent }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
@@ -399,7 +599,7 @@ function showStatus(msg, type = "") {
   statusEl.className = "status show " + type;
 }
 
-// ================= SELFIE CAMERA (2 PHOTOS IN 1 SECOND, 800px) =================
+// ================= SELFIE CAMERA =================
 const startCameraBtn = document.getElementById("startCameraBtn");
 const cameraBox = document.getElementById("cameraBox");
 const cameraVideo = document.getElementById("cameraVideo");
@@ -475,10 +675,7 @@ function startBurstCapture() {
 }
 
 function captureOne() {
-  if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
-    console.warn("Video frame not ready, skipping capture");
-    return;
-  }
+  if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
 
   const canvas = document.createElement("canvas");
   const maxWidth = 800;
@@ -522,7 +719,7 @@ function stopCamera() {
   cameraVideo.onloadedmetadata = null;
 }
 
-// ================= FORM SUBMIT =================
+// ================= FORM SUBMIT (FIXED) =================
 submitBtn.addEventListener("click", async () => {
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
@@ -539,14 +736,9 @@ submitBtn.addEventListener("click", async () => {
   }
 
   submitBtn.disabled = true;
-  showStatus("Submit ho raha hai…");
+  showStatus("Submit ho raha hai…", "info");
 
   try {
-    // Spam check — duplicate phone
-    const dupQuery = query(collection(db, "submissions"), where("phone", "==", phone), limit(1));
-    const dupSnap = await getDocs(dupQuery);
-    const isDuplicate = !dupSnap.empty;
-
     const deviceInfo = {
       userAgent: navigator.userAgent,
       language: navigator.language,
@@ -564,16 +756,13 @@ submitBtn.addEventListener("click", async () => {
       photos: capturedPhotos,
       photoCount: capturedPhotos.length,
       consent: true,
-      isDuplicate,
       deviceInfo,
       createdAt: serverTimestamp()
     });
 
-    trackEvent("form_submit", { has_photos: capturedPhotos.length > 0, photo_count: capturedPhotos.length, duplicate: isDuplicate });
+    trackEvent("form_submit", { has_photos: capturedPhotos.length > 0, photo_count: capturedPhotos.length });
 
-    showStatus(isDuplicate
-      ? "✅ Submit ho gaya! (Note: ye phone pehle bhi submit ho chuka hai)"
-      : "✅ Submit ho gaya! Dhanyavaad.", "success");
+    showStatus("✅ Submit ho gaya! Dhanyavaad.", "success");
 
     // Reset
     nameEl.value = ""; phoneEl.value = ""; emailEl.value = "";
@@ -587,8 +776,8 @@ submitBtn.addEventListener("click", async () => {
     submitBtn.disabled = true;
 
   } catch (err) {
-    console.error(err);
-    showStatus("Error: " + err.message, "error");
+    console.error("Submit error:", err);
+    showStatus("❌ Error: " + (err.message || err.code || "Firebase config/rules check karein."), "error");
     submitBtn.disabled = false;
   }
 });
@@ -663,183 +852,7 @@ function renderEntry(id, data) {
   const device = data.deviceInfo || {};
   const photos = data.photos || [];
 
-  // Today badge
   const entryDate = data.createdAt?.toDate ? data.createdAt.toDate() : null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const isToday = entryDate && entryDate >= today;
-
-  div.innerHTML = `
-    <div class="entry-summary">
-      <div>
-        <div class="entry-name">
-          ${escapeHtml(data.name || "—")}
-          ${data.isDuplicate ? '<span class="badge badge-dup">Duplicate</span>' : ""}
-          ${isToday ? '<span class="badge badge-today">Aaj</span>' : ""}
-        </div>
-        <div class="entry-time">${escapeHtml(data.phone || "")}</div>
-      </div>
-      <div class="entry-time">${escapeHtml(time)}</div>
-    </div>
-    <div class="entry-detail">
-      <div><strong>Email:</strong> ${escapeHtml(data.email || "—")}</div>
-      <div><strong>Message:</strong> ${escapeHtml(data.message || "—")}</div>
-      <div><strong>Consent:</strong> ${data.consent ? "✅ Haan" : "❌ Nahi"}</div>
-      <div><strong>Selfie:</strong> ${photos.length > 0 ? `✅ ${photos.length} photos` : "❌ Nahi"}</div>
-      <div><strong>Duplicate:</strong> ${data.isDuplicate ? "⚠️ Haan (same phone)" : "✅ Nahi"}</div>
-      <div><strong>User Agent:</strong><br>${escapeHtml(device.userAgent || "—")}</div>
-      <div><strong>Language:</strong> ${escapeHtml(device.language || "—")}</div>
-      <div><strong>Platform:</strong> ${escapeHtml(device.platform || "—")}</div>
-      <div><strong>Screen:</strong> ${escapeHtml(device.screenSize || "—")}</div>
-      <div><strong>Viewport:</strong> ${escapeHtml(device.viewportSize || "—")}</div>
-      <div><strong>Timezone:</strong> ${escapeHtml(device.timezone || "—")}</div>
-      <div><strong>Referrer:</strong> ${escapeHtml(device.referrer || "—")}</div>
-      ${photos.length > 0 ? `
-        <div style="margin-top:10px;">
-          <strong>Photos:</strong>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-            ${photos.map((p, i) => `<img class="entry-photo" src="${p}" alt="Selfie ${i+1}" style="width:100%;">`).join("")}
-          </div>
-        </div>
-      ` : ""}
-      <button class="logout-btn" data-delete="${id}" style="margin-top:10px; background:#b00020;">Delete (Photos + Data)</button>
-    </div>
-  `;
-
-  div.querySelector(".entry-summary").addEventListener("click", () => {
-    div.querySelector(".entry-detail").classList.toggle("show");
-  });
-
-  div.querySelector("[data-delete]").addEventListener("click", async (e) => {
-    e.stopPropagation();
-    if (!confirm("Ye entry aur photos permanently delete karein?")) return;
-    try {
-      await deleteDoc(doc(db, "submissions", id));
-      allEntries = allEntries.filter(e => e.id !== id);
-      div.remove();
-      updateStats();
-      if (entriesEl.children.length === 0) {
-        entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
-      }
-    } catch (err) {
-      alert("Delete fail: " + err.message);
-    }
-  });
-
-  return div;
-}
-
-// ================= SEARCH =================
-const searchInput = document.getElementById("searchInput");
-searchInput.addEventListener("input", () => {
-  const term = searchInput.value.trim().toLowerCase();
-  if (!term) { renderEntries(allEntries); return; }
-  const filtered = allEntries.filter(({ data }) =>
-    (data.name || "").toLowerCase().includes(term) ||
-    (data.phone || "").toLowerCase().includes(term) ||
-    (data.email || "").toLowerCase().includes(term)
-  );
-  renderEntries(filtered);
-});
-
-// ================= CSV EXPORT =================
-document.getElementById("exportBtn").addEventListener("click", () => {
-  if (allEntries.length === 0) { alert("Koi data nahi export karne ke liye."); return; }
-
-  const rows = [["Name", "Phone", "Email", "Message", "Photos", "Duplicate", "Time", "User Agent", "Screen", "Timezone"]];
-  allEntries.forEach(({ data }) => {
-    const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "";
-    rows.push([
-      data.name || "",
-      data.phone || "",
-      data.email || "",
-      data.message || "",
-      data.photos?.length || 0,
-      data.isDuplicate ? "Yes" : "No",
-      time,
-      data.deviceInfo?.userAgent || "",
-      data.deviceInfo?.screenSize || "",
-      data.deviceInfo?.timezone || ""
-    ]);
-  });
-
-  const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `submissions-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-// ================= ADMIN TABS =================
-const tabEntries = document.getElementById("tabEntries");
-const tabEvents = document.getElementById("tabEvents");
-
-tabEntries.addEventListener("click", () => {
-  tabEntries.style.background = "#0071e3";
-  tabEvents.style.background = "#6e6e73";
-  entriesTab.classList.remove("hidden");
-  eventsEl.classList.add("hidden");
-  loadEntries();
-});
-
-tabEvents.addEventListener("click", () => {
-  tabEntries.style.background = "#6e6e73";
-  tabEvents.style.background = "#0071e3";
-  entriesTab.classList.add("hidden");
-  eventsEl.classList.remove("hidden");
-  loadEvents();
-});
-
-// ================= ADMIN LOAD EVENTS =================
-async function loadEvents() {
-  eventsEl.innerHTML = "<p class='empty'>Loading…</p>";
-  try {
-    const q = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(200));
-    const snap = await getDocs(q);
-    if (snap.empty) {
-      eventsEl.innerHTML = "<p class='empty'>Koi activity nahi hai abhi.</p>";
-      return;
-    }
-    eventsEl.innerHTML = "";
-    snap.forEach((docSnap) => {
-      eventsEl.appendChild(renderEvent(docSnap.data()));
-    });
-  } catch (err) {
-    console.error(err);
-    eventsEl.innerHTML = `<p class="empty">Error: ${err.message}</p>`;
-  }
-}
-
-function renderEvent(data) {
-  const div = document.createElement("div");
-  div.className = "event-log";
-
-  const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "N/A";
-  const device = data.deviceInfo || {};
-
-  div.innerHTML = `
-    <span class="event-type event-${escapeHtml(data.event || "unknown")}">${escapeHtml(data.event || "—")}</span>
-    <span class="event-time">${escapeHtml(time)}</span>
-    <div style="margin-top:8px; font-size:12px; color:#6e6e73;">
-      ${escapeHtml(device.userAgent || "—")}<br>
-      Screen: ${escapeHtml(device.screenSize || "—")} | Lang: ${escapeHtml(device.language || "—")} | TZ: ${escapeHtml(device.timezone || "—")}
-    </div>
-  `;
-  return div;
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  showView(formView);
-});
-</script>
-</body>
-</html>
