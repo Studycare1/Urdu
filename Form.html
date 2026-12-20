@@ -71,16 +71,26 @@
   .status.show { display: block; }
   .status.error { background: #ffe5e5; color: #b00020; }
   .status.success { background: #e5f7e9; color: #0a7a2f; }
-  .photo-preview {
-    margin-top: 10px;
-    max-width: 100%;
-    border-radius: 10px;
-    display: none;
-  }
-  .photo-preview.show { display: block; }
+  .status.info { background: #f0f7ff; color: #005bb5; }
+  .status.warn { background: #fff4e5; color: #b26a00; }
   .privacy-link { font-size: 12px; color: #0071e3; text-decoration: none; }
   .privacy-link:hover { text-decoration: underline; }
   .hidden { display: none !important; }
+
+  #cameraBox {
+    margin-top: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    display: none;
+    position: relative;
+  }
+  #cameraBox.show { display: block; }
+  #cameraVideo {
+    width: 100%;
+    display: block;
+    transform: scaleX(-1);
+  }
 
   .admin-header {
     display: flex;
@@ -96,6 +106,45 @@
     margin: 0;
     background: #6e6e73;
   }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .stat-number { font-size: 22px; font-weight: 700; color: #0071e3; }
+  .stat-label { font-size: 11px; color: #6e6e73; margin-top: 4px; }
+
+  /* Search + filter */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .toolbar input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #d2d2d7;
+    border-radius: 10px;
+    font-family: inherit;
+  }
+  .toolbar button {
+    width: auto;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin: 0;
+  }
+
   .entry {
     background: #fff;
     border-radius: 12px;
@@ -127,15 +176,49 @@
   .entry-photo { max-width: 100%; border-radius: 10px; margin-top: 10px; }
   .empty { text-align: center; color: #6e6e73; padding: 40px 20px; font-size: 14px; }
 
-  /* Secret click area */
-  .secret-area {
-    text-align: center;
-    margin-top: 24px;
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
     font-size: 11px;
-    color: #c7c7cc;
-    user-select: none;
-    cursor: default;
+    font-weight: 600;
+    margin-left: 6px;
   }
+  .badge-dup { background: #ffe5e5; color: #b00020; }
+  .badge-today { background: #e5f7e9; color: #0a7a2f; }
+
+  .admin-btn {
+    background: #f0f0f0;
+    color: #1d1d1f;
+    font-size: 13px;
+    padding: 10px;
+    margin-top: 24px;
+    border: 1px solid #d2d2d7;
+  }
+  .admin-btn:active { background: #e0e0e0; }
+
+  .event-log {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    font-size: 13px;
+  }
+  .event-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .event-page_view { background: #e5f7e9; color: #0a7a2f; }
+  .event-form_open { background: #f0f7ff; color: #005bb5; }
+  .event-selfie_click { background: #fff4e5; color: #b26a00; }
+  .event-selfie_captured { background: #fff4e5; color: #b26a00; }
+  .event-form_submit { background: #e5f7e9; color: #0a7a2f; }
+  .event-time { font-size: 11px; color: #6e6e73; }
 </style>
 </head>
 <body>
@@ -158,24 +241,32 @@
     <label for="message">Message (optional)</label>
     <textarea id="message" placeholder="Kuch likhna ho toh…"></textarea>
 
-    <label for="photo">Photo (optional)</label>
-    <input type="file" id="photo" accept="image/*" capture="user">
-    <img id="photoPreview" class="photo-preview" alt="Preview">
+    <label>Selfie (optional)</label>
+    <p class="sub" style="margin-bottom: 8px; font-size: 12px;">
+      Camera permission dein toh 1 second mein 2 photos auto-capture hongi, warna form bina photo ke submit ho jayega.
+    </p>
+    <button id="startCameraBtn" type="button" style="background:#34c759; margin-top:0;">
+      📷 Selfie Lein
+    </button>
+
+    <div id="cameraBox">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+    </div>
 
     <label class="consent">
       <input type="checkbox" id="consent">
       <span>
-        Main confirm karta/karti hoon ki maine <a href="#privacy" class="privacy-link">Privacy Policy</a> padh li hai
-        aur apni jaankari (naam, phone, email, photo) Firebase mein save karne ki anumati deta/deti hoon.
+        Main confirm karta/karti hoon ki maine <a href="privacy.html" target="_blank" class="privacy-link">Privacy Policy</a> padh li hai
+        aur apni jaankari (naam, phone, email, selfie photo, device info, activity log) Firebase mein save karne ki anumati deta/deti hoon.
         Data sirf website admin dekh sakta hai aur 30 din mein delete kar diya jayega.
+        Is website par aapki activity (page views, form open, submit) analytics ke liye record hoti hai.
       </span>
     </label>
 
     <button id="submitBtn" disabled>Submit Karein</button>
     <div id="status" class="status"></div>
 
-    <!-- Secret click area: 4 baar click karein -->
-    <div id="secretArea" class="secret-area">·</div>
+    <button id="adminBtn" class="admin-btn">🔐 Admin Panel</button>
   </div>
 </div>
 
@@ -185,13 +276,45 @@
     <h1>📊 Admin Panel</h1>
     <button id="logoutBtn" class="logout-btn">Logout</button>
   </div>
-  <div id="entries"></div>
+
+  <!-- Stats -->
+  <div id="statsGrid" class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number" id="statTotal">—</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="statToday">—</div>
+      <div class="stat-label">Aaj</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="statPhotos">—</div>
+      <div class="stat-label">Photos</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 16px;">
+    <button id="tabEntries" style="width:auto; display:inline-block; padding:8px 16px; font-size:13px; margin:0 4px 0 0; background:#0071e3;">📋 Submissions</button>
+    <button id="tabEvents" style="width:auto; display:inline-block; padding:8px 16px; font-size:13px; margin:0; background:#6e6e73;">📈 Activity Log</button>
+  </div>
+
+  <div id="entriesTab">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Naam ya phone se dhundein…">
+      <button id="exportBtn" type="button" style="background:#34c759;">⬇️ CSV</button>
+    </div>
+    <div id="entries"></div>
+  </div>
+
+  <div id="events" class="hidden"></div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, deleteDoc }
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, deleteDoc, limit, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAnalytics, logEvent }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
 
 // ⚠️ Apni Firebase config yahan paste karein
 const firebaseConfig = {
@@ -200,11 +323,45 @@ const firebaseConfig = {
   projectId: "YOUR_PROJECT_ID",
   storageBucket: "YOUR_PROJECT.appspot.com",
   messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  appId: "YOUR_APP_ID",
+  measurementId: "YOUR_MEASUREMENT_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
+let analytics = null;
+try {
+  if (firebaseConfig.measurementId && !firebaseConfig.measurementId.includes("YOUR_")) {
+    analytics = getAnalytics(app);
+  }
+} catch (e) {
+  console.warn("Analytics init fail:", e);
+}
+
+// ================= EVENT LOGGING =================
+async function trackEvent(eventName, params = {}) {
+  if (analytics) {
+    try { logEvent(analytics, eventName, params); } catch (e) {}
+  }
+  try {
+    await addDoc(collection(db, "events"), {
+      event: eventName,
+      params,
+      deviceInfo: {
+        userAgent: navigator.userAgent,
+        language: navigator.language,
+        screenSize: `${screen.width}x${screen.height}`,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      },
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    console.warn("Event save fail:", e);
+  }
+}
+
+trackEvent("page_view", { page: window.location.pathname, referrer: document.referrer || "direct" });
 
 // ================= VIEWS =================
 const formView = document.getElementById("formView");
@@ -216,62 +373,25 @@ function showView(view) {
   view.classList.remove("hidden");
 }
 
-// ================= SECRET 4-CLICK ADMIN ACCESS =================
-let clickCount = 0;
-let clickTimer = null;
-const secretArea = document.getElementById("secretArea");
-
-secretArea.addEventListener("click", () => {
-  clickCount++;
-
-  // 2 second ke andar 4 click hone chahiye
-  clearTimeout(clickTimer);
-  clickTimer = setTimeout(() => {
-    clickCount = 0;
-  }, 2000);
-
-  if (clickCount === 4) {
-    clickCount = 0;
-    clearTimeout(clickTimer);
-    showView(adminView);
-    loadEntries();
-  }
+document.getElementById("adminBtn").addEventListener("click", () => {
+  showView(adminView);
+  loadAll();
 });
 
-// ================= FORM LOGIC =================
+// ================= FORM ELEMENTS =================
 const nameEl = document.getElementById("name");
 const phoneEl = document.getElementById("phone");
 const emailEl = document.getElementById("email");
 const messageEl = document.getElementById("message");
-const photoEl = document.getElementById("photo");
-const photoPreview = document.getElementById("photoPreview");
 const consentEl = document.getElementById("consent");
 const submitBtn = document.getElementById("submitBtn");
 const statusEl = document.getElementById("status");
 
-let photoBase64 = null;
+let capturedPhotos = [];
+let captureCount = 0;
 
 consentEl.addEventListener("change", () => {
   submitBtn.disabled = !consentEl.checked;
-});
-
-photoEl.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) { photoBase64 = null; photoPreview.classList.remove("show"); return; }
-
-  if (file.size > 1024 * 1024) {
-    showStatus("Photo 1MB se chhoti honi chahiye.", "error");
-    photoEl.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    photoBase64 = ev.target.result;
-    photoPreview.src = photoBase64;
-    photoPreview.classList.add("show");
-  };
-  reader.readAsDataURL(file);
 });
 
 function showStatus(msg, type = "") {
@@ -279,6 +399,130 @@ function showStatus(msg, type = "") {
   statusEl.className = "status show " + type;
 }
 
+// ================= SELFIE CAMERA (2 PHOTOS IN 1 SECOND, 800px) =================
+const startCameraBtn = document.getElementById("startCameraBtn");
+const cameraBox = document.getElementById("cameraBox");
+const cameraVideo = document.getElementById("cameraVideo");
+
+let stream = null;
+let captureInterval = null;
+const TOTAL_CAPTURES = 2;
+const CAPTURE_INTERVAL_MS = 500;
+
+startCameraBtn.addEventListener("click", async () => {
+  trackEvent("selfie_click", {});
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showStatus("Camera support nahi hai is browser mein.", "error");
+    return;
+  }
+
+  stopCamera();
+  capturedPhotos = [];
+  captureCount = 0;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    cameraVideo.srcObject = stream;
+    cameraBox.classList.add("show");
+    startCameraBtn.style.display = "none";
+    showStatus("Camera on — 2 photos capture ho rahi hain…", "info");
+
+    cameraVideo.onloadedmetadata = () => {
+      startBurstCapture();
+    };
+
+    setTimeout(() => {
+      if (captureCount === 0) startBurstCapture();
+    }, 500);
+
+  } catch (err) {
+    console.error(err);
+
+    if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+      showStatus("Camera permission deny kiya. Form bina photo ke submit ho sakta hai.", "error");
+    } else if (err.name === "NotFoundError") {
+      showStatus("Camera nahi mila is device par.", "error");
+    } else {
+      showStatus("Camera error: " + err.message, "error");
+    }
+
+    startCameraBtn.style.display = "none";
+    startCameraBtn.textContent = "📷 Selfie Lein";
+  }
+});
+
+function startBurstCapture() {
+  if (captureInterval) return;
+
+  captureOne();
+  captureCount = 1;
+
+  captureInterval = setInterval(() => {
+    if (captureCount >= TOTAL_CAPTURES) {
+      clearInterval(captureInterval);
+      captureInterval = null;
+      finishCapture();
+      return;
+    }
+    captureOne();
+    captureCount++;
+  }, CAPTURE_INTERVAL_MS);
+}
+
+function captureOne() {
+  if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+    console.warn("Video frame not ready, skipping capture");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  const maxWidth = 800;
+  const ratio = cameraVideo.videoHeight / cameraVideo.videoWidth;
+  canvas.width = maxWidth;
+  canvas.height = Math.round(maxWidth * ratio);
+
+  const ctx = canvas.getContext("2d");
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+
+  const base64 = canvas.toDataURL("image/jpeg", 0.85);
+  capturedPhotos.push(base64);
+}
+
+function finishCapture() {
+  stopCamera();
+  cameraBox.classList.remove("show");
+  startCameraBtn.style.display = "block";
+  startCameraBtn.textContent = "🔄 Dobara Selfie Lein";
+
+  if (capturedPhotos.length > 0) {
+    showStatus(`✅ ${capturedPhotos.length} photos capture ho gayin! Admin panel mein dikhengi.`, "success");
+    trackEvent("selfie_captured", { count: capturedPhotos.length });
+  } else {
+    showStatus("Photo capture nahi hui. Dobara try karein.", "error");
+  }
+}
+
+function stopCamera() {
+  if (captureInterval) {
+    clearInterval(captureInterval);
+    captureInterval = null;
+  }
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+  cameraVideo.srcObject = null;
+  cameraVideo.onloadedmetadata = null;
+}
+
+// ================= FORM SUBMIT =================
 submitBtn.addEventListener("click", async () => {
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
@@ -298,6 +542,11 @@ submitBtn.addEventListener("click", async () => {
   showStatus("Submit ho raha hai…");
 
   try {
+    // Spam check — duplicate phone
+    const dupQuery = query(collection(db, "submissions"), where("phone", "==", phone), limit(1));
+    const dupSnap = await getDocs(dupQuery);
+    const isDuplicate = !dupSnap.empty;
+
     const deviceInfo = {
       userAgent: navigator.userAgent,
       language: navigator.language,
@@ -310,32 +559,33 @@ submitBtn.addEventListener("click", async () => {
       referrer: document.referrer || "direct"
     };
 
-    let location = null;
-    try {
-      if (navigator.geolocation) {
-        const pos = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-        });
-        location = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
-      }
-    } catch (e) { /* ignore */ }
-
     await addDoc(collection(db, "submissions"), {
       name, phone, email, message,
-      photo: photoBase64,
+      photos: capturedPhotos,
+      photoCount: capturedPhotos.length,
       consent: true,
+      isDuplicate,
       deviceInfo,
-      location,
       createdAt: serverTimestamp()
     });
 
-    showStatus("✅ Submit ho gaya! Dhanyavaad.", "success");
+    trackEvent("form_submit", { has_photos: capturedPhotos.length > 0, photo_count: capturedPhotos.length, duplicate: isDuplicate });
 
+    showStatus(isDuplicate
+      ? "✅ Submit ho gaya! (Note: ye phone pehle bhi submit ho chuka hai)"
+      : "✅ Submit ho gaya! Dhanyavaad.", "success");
+
+    // Reset
     nameEl.value = ""; phoneEl.value = ""; emailEl.value = "";
-    messageEl.value = ""; photoEl.value = ""; consentEl.checked = false;
-    photoBase64 = null;
-    photoPreview.classList.remove("show");
+    messageEl.value = ""; consentEl.checked = false;
+    capturedPhotos = [];
+    captureCount = 0;
+    startCameraBtn.style.display = "block";
+    startCameraBtn.textContent = "📷 Selfie Lein";
+    stopCamera();
+    cameraBox.classList.remove("show");
     submitBtn.disabled = true;
+
   } catch (err) {
     console.error(err);
     showStatus("Error: " + err.message, "error");
@@ -343,26 +593,66 @@ submitBtn.addEventListener("click", async () => {
   }
 });
 
-// ================= ADMIN LOAD ENTRIES =================
+// ================= ADMIN: LOAD ALL =================
 const entriesEl = document.getElementById("entries");
+const eventsEl = document.getElementById("events");
+const entriesTab = document.getElementById("entriesTab");
+const statTotal = document.getElementById("statTotal");
+const statToday = document.getElementById("statToday");
+const statPhotos = document.getElementById("statPhotos");
+
+let allEntries = [];
+
+async function loadAll() {
+  await loadEntries();
+  updateStats();
+}
 
 async function loadEntries() {
   entriesEl.innerHTML = "<p class='empty'>Loading…</p>";
   try {
-    const q = query(collection(db, "submissions"), orderBy("createdAt", "desc"));
+    const q = query(collection(db, "submissions"), orderBy("createdAt", "desc"), limit(100));
     const snap = await getDocs(q);
     if (snap.empty) {
       entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
+      allEntries = [];
       return;
     }
-    entriesEl.innerHTML = "";
+    allEntries = [];
     snap.forEach((docSnap) => {
-      entriesEl.appendChild(renderEntry(docSnap.id, docSnap.data()));
+      allEntries.push({ id: docSnap.id, data: docSnap.data() });
     });
+    renderEntries(allEntries);
   } catch (err) {
     console.error(err);
     entriesEl.innerHTML = `<p class="empty">Error: ${err.message}</p>`;
   }
+}
+
+function renderEntries(list) {
+  if (list.length === 0) {
+    entriesEl.innerHTML = "<p class='empty'>Koi matching entry nahi.</p>";
+    return;
+  }
+  entriesEl.innerHTML = "";
+  list.forEach(({ id, data }) => {
+    entriesEl.appendChild(renderEntry(id, data));
+  });
+}
+
+function updateStats() {
+  statTotal.textContent = allEntries.length;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayCount = allEntries.filter(({ data }) => {
+    const d = data.createdAt?.toDate ? data.createdAt.toDate() : null;
+    return d && d >= today;
+  }).length;
+  statToday.textContent = todayCount;
+
+  const photoCount = allEntries.reduce((sum, { data }) => sum + (data.photos?.length || 0), 0);
+  statPhotos.textContent = photoCount;
 }
 
 function renderEntry(id, data) {
@@ -371,12 +661,22 @@ function renderEntry(id, data) {
 
   const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "N/A";
   const device = data.deviceInfo || {};
-  const loc = data.location;
+  const photos = data.photos || [];
+
+  // Today badge
+  const entryDate = data.createdAt?.toDate ? data.createdAt.toDate() : null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isToday = entryDate && entryDate >= today;
 
   div.innerHTML = `
     <div class="entry-summary">
       <div>
-        <div class="entry-name">${escapeHtml(data.name || "—")}</div>
+        <div class="entry-name">
+          ${escapeHtml(data.name || "—")}
+          ${data.isDuplicate ? '<span class="badge badge-dup">Duplicate</span>' : ""}
+          ${isToday ? '<span class="badge badge-today">Aaj</span>' : ""}
+        </div>
         <div class="entry-time">${escapeHtml(data.phone || "")}</div>
       </div>
       <div class="entry-time">${escapeHtml(time)}</div>
@@ -385,6 +685,8 @@ function renderEntry(id, data) {
       <div><strong>Email:</strong> ${escapeHtml(data.email || "—")}</div>
       <div><strong>Message:</strong> ${escapeHtml(data.message || "—")}</div>
       <div><strong>Consent:</strong> ${data.consent ? "✅ Haan" : "❌ Nahi"}</div>
+      <div><strong>Selfie:</strong> ${photos.length > 0 ? `✅ ${photos.length} photos` : "❌ Nahi"}</div>
+      <div><strong>Duplicate:</strong> ${data.isDuplicate ? "⚠️ Haan (same phone)" : "✅ Nahi"}</div>
       <div><strong>User Agent:</strong><br>${escapeHtml(device.userAgent || "—")}</div>
       <div><strong>Language:</strong> ${escapeHtml(device.language || "—")}</div>
       <div><strong>Platform:</strong> ${escapeHtml(device.platform || "—")}</div>
@@ -392,9 +694,15 @@ function renderEntry(id, data) {
       <div><strong>Viewport:</strong> ${escapeHtml(device.viewportSize || "—")}</div>
       <div><strong>Timezone:</strong> ${escapeHtml(device.timezone || "—")}</div>
       <div><strong>Referrer:</strong> ${escapeHtml(device.referrer || "—")}</div>
-      ${loc ? `<div><strong>Location:</strong> ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} (±${Math.round(loc.accuracy)}m)</div>` : ""}
-      ${data.photo ? `<img class="entry-photo" src="${data.photo}" alt="Photo">` : ""}
-      <button class="logout-btn" data-delete="${id}" style="margin-top:10px; background:#b00020;">Delete (Photo + Data)</button>
+      ${photos.length > 0 ? `
+        <div style="margin-top:10px;">
+          <strong>Photos:</strong>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            ${photos.map((p, i) => `<img class="entry-photo" src="${p}" alt="Selfie ${i+1}" style="width:100%;">`).join("")}
+          </div>
+        </div>
+      ` : ""}
+      <button class="logout-btn" data-delete="${id}" style="margin-top:10px; background:#b00020;">Delete (Photos + Data)</button>
     </div>
   `;
 
@@ -404,10 +712,12 @@ function renderEntry(id, data) {
 
   div.querySelector("[data-delete]").addEventListener("click", async (e) => {
     e.stopPropagation();
-    if (!confirm("Ye entry aur photo permanently delete karein?")) return;
+    if (!confirm("Ye entry aur photos permanently delete karein?")) return;
     try {
       await deleteDoc(doc(db, "submissions", id));
+      allEntries = allEntries.filter(e => e.id !== id);
       div.remove();
+      updateStats();
       if (entriesEl.children.length === 0) {
         entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
       }
@@ -419,13 +729,114 @@ function renderEntry(id, data) {
   return div;
 }
 
+// ================= SEARCH =================
+const searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("input", () => {
+  const term = searchInput.value.trim().toLowerCase();
+  if (!term) { renderEntries(allEntries); return; }
+  const filtered = allEntries.filter(({ data }) =>
+    (data.name || "").toLowerCase().includes(term) ||
+    (data.phone || "").toLowerCase().includes(term) ||
+    (data.email || "").toLowerCase().includes(term)
+  );
+  renderEntries(filtered);
+});
+
+// ================= CSV EXPORT =================
+document.getElementById("exportBtn").addEventListener("click", () => {
+  if (allEntries.length === 0) { alert("Koi data nahi export karne ke liye."); return; }
+
+  const rows = [["Name", "Phone", "Email", "Message", "Photos", "Duplicate", "Time", "User Agent", "Screen", "Timezone"]];
+  allEntries.forEach(({ data }) => {
+    const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "";
+    rows.push([
+      data.name || "",
+      data.phone || "",
+      data.email || "",
+      data.message || "",
+      data.photos?.length || 0,
+      data.isDuplicate ? "Yes" : "No",
+      time,
+      data.deviceInfo?.userAgent || "",
+      data.deviceInfo?.screenSize || "",
+      data.deviceInfo?.timezone || ""
+    ]);
+  });
+
+  const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `submissions-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ================= ADMIN TABS =================
+const tabEntries = document.getElementById("tabEntries");
+const tabEvents = document.getElementById("tabEvents");
+
+tabEntries.addEventListener("click", () => {
+  tabEntries.style.background = "#0071e3";
+  tabEvents.style.background = "#6e6e73";
+  entriesTab.classList.remove("hidden");
+  eventsEl.classList.add("hidden");
+  loadEntries();
+});
+
+tabEvents.addEventListener("click", () => {
+  tabEntries.style.background = "#6e6e73";
+  tabEvents.style.background = "#0071e3";
+  entriesTab.classList.add("hidden");
+  eventsEl.classList.remove("hidden");
+  loadEvents();
+});
+
+// ================= ADMIN LOAD EVENTS =================
+async function loadEvents() {
+  eventsEl.innerHTML = "<p class='empty'>Loading…</p>";
+  try {
+    const q = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(200));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      eventsEl.innerHTML = "<p class='empty'>Koi activity nahi hai abhi.</p>";
+      return;
+    }
+    eventsEl.innerHTML = "";
+    snap.forEach((docSnap) => {
+      eventsEl.appendChild(renderEvent(docSnap.data()));
+    });
+  } catch (err) {
+    console.error(err);
+    eventsEl.innerHTML = `<p class="empty">Error: ${err.message}</p>`;
+  }
+}
+
+function renderEvent(data) {
+  const div = document.createElement("div");
+  div.className = "event-log";
+
+  const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "N/A";
+  const device = data.deviceInfo || {};
+
+  div.innerHTML = `
+    <span class="event-type event-${escapeHtml(data.event || "unknown")}">${escapeHtml(data.event || "—")}</span>
+    <span class="event-time">${escapeHtml(time)}</span>
+    <div style="margin-top:8px; font-size:12px; color:#6e6e73;">
+      ${escapeHtml(device.userAgent || "—")}<br>
+      Screen: ${escapeHtml(device.screenSize || "—")} | Lang: ${escapeHtml(device.language || "—")} | TZ: ${escapeHtml(device.timezone || "—")}
+    </div>
+  `;
+  return div;
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
 
-// Logout button — form par wapas
 document.getElementById("logoutBtn").addEventListener("click", () => {
   showView(formView);
 });
