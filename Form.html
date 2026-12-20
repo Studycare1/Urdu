@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 460px; margin: 0 auto; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    padding: 28px 24px;
+  }
+  h1 { font-size: 20px; margin-bottom: 8px; }
+  .sub { font-size: 13px; color: #6e6e73; margin-bottom: 20px; line-height: 1.5; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; margin-top: 14px; }
+  input[type="text"], input[type="tel"], input[type="email"], textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #d2d2d7;
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #0071e3; }
+  textarea { min-height: 80px; resize: vertical; }
+  .consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #f0f7ff;
+    border: 1px solid #cce4ff;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .consent input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+  button {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    background: #0071e3;
+    color: #fff;
+    cursor: pointer;
+    margin-top: 18px;
+  }
+  button:active { background: #005bb5; }
+  button:disabled { background: #c7c7cc; cursor: not-allowed; }
+  .status {
+    margin-top: 16px;
+    font-size: 13px;
+    padding: 12px;
+    border-radius: 8px;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status.error { background: #ffe5e5; color: #b00020; }
+  .status.success { background: #e5f7e9; color: #0a7a2f; }
+  .photo-preview {
+    margin-top: 10px;
+    max-width: 100%;
+    border-radius: 10px;
+    display: none;
+  }
+  .photo-preview.show { display: block; }
+  .privacy-link { font-size: 12px; color: #0071e3; text-decoration: none; }
+  .privacy-link:hover { text-decoration: underline; }
+  .hidden { display: none !important; }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .admin-header h1 { margin: 0; }
+  .logout-btn {
+    width: auto;
+    padding: 8px 16px;
+    font-size: 13px;
+    margin: 0;
+    background: #6e6e73;
+  }
+  .entry {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .entry:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .entry-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .entry-name { font-weight: 600; font-size: 15px; }
+  .entry-time { font-size: 12px; color: #6e6e73; }
+  .entry-detail {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 13px;
+    line-height: 1.7;
+    display: none;
+  }
+  .entry-detail.show { display: block; }
+  .entry-detail strong { display: inline-block; min-width: 110px; color: #6e6e73; }
+  .entry-photo { max-width: 100%; border-radius: 10px; margin-top: 10px; }
+  .empty { text-align: center; color: #6e6e73; padding: 40px 20px; font-size: 14px; }
+
+  /* Secret click area */
+  .secret-area {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 11px;
+    color: #c7c7cc;
+    user-select: none;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= FORM VIEW ================= -->
+<div id="formView" class="container">
+  <div class="card">
+    <h1>📝 Contact Form</h1>
+    <p class="sub">Apni jaankari share karein. Data sirf test ke liye Firebase mein save hoga.</p>
+
+    <label for="name">Naam *</label>
+    <input type="text" id="name" placeholder="Aapka naam" required>
+
+    <label for="phone">Phone *</label>
+    <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+
+    <label for="email">Email (optional)</label>
+    <input type="email" id="email" placeholder="aap@example.com">
+
+    <label for="message">Message (optional)</label>
+    <textarea id="message" placeholder="Kuch likhna ho toh…"></textarea>
+
+    <label for="photo">Photo (optional)</label>
+    <input type="file" id="photo" accept="image/*" capture="user">
+    <img id="photoPreview" class="photo-preview" alt="Preview">
+
+    <label class="consent">
+      <input type="checkbox" id="consent">
+      <span>
+        Main confirm karta/karti hoon ki maine <a href="#privacy" class="privacy-link">Privacy Policy</a> padh li hai
+        aur apni jaankari (naam, phone, email, photo) Firebase mein save karne ki anumati deta/deti hoon.
+        Data sirf website admin dekh sakta hai aur 30 din mein delete kar diya jayega.
+      </span>
+    </label>
+
+    <button id="submitBtn" disabled>Submit Karein</button>
+    <div id="status" class="status"></div>
+
+    <!-- Secret click area: 4 baar click karein -->
+    <div id="secretArea" class="secret-area">·</div>
+  </div>
+</div>
+
+<!-- ================= ADMIN PANEL VIEW ================= -->
+<div id="adminView" class="container hidden">
+  <div class="admin-header">
+    <h1>📊 Admin Panel</h1>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+  <div id="entries"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, deleteDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ⚠️ Apni Firebase config yahan paste karein
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ================= VIEWS =================
+const formView = document.getElementById("formView");
+const adminView = document.getElementById("adminView");
+
+function showView(view) {
+  formView.classList.add("hidden");
+  adminView.classList.add("hidden");
+  view.classList.remove("hidden");
+}
+
+// ================= SECRET 4-CLICK ADMIN ACCESS =================
+let clickCount = 0;
+let clickTimer = null;
+const secretArea = document.getElementById("secretArea");
+
+secretArea.addEventListener("click", () => {
+  clickCount++;
+
+  // 2 second ke andar 4 click hone chahiye
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => {
+    clickCount = 0;
+  }, 2000);
+
+  if (clickCount === 4) {
+    clickCount = 0;
+    clearTimeout(clickTimer);
+    showView(adminView);
+    loadEntries();
+  }
+});
+
+// ================= FORM LOGIC =================
+const nameEl = document.getElementById("name");
+const phoneEl = document.getElementById("phone");
+const emailEl = document.getElementById("email");
+const messageEl = document.getElementById("message");
+const photoEl = document.getElementById("photo");
+const photoPreview = document.getElementById("photoPreview");
+const consentEl = document.getElementById("consent");
+const submitBtn = document.getElementById("submitBtn");
+const statusEl = document.getElementById("status");
+
+let photoBase64 = null;
+
+consentEl.addEventListener("change", () => {
+  submitBtn.disabled = !consentEl.checked;
+});
+
+photoEl.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) { photoBase64 = null; photoPreview.classList.remove("show"); return; }
+
+  if (file.size > 1024 * 1024) {
+    showStatus("Photo 1MB se chhoti honi chahiye.", "error");
+    photoEl.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    photoBase64 = ev.target.result;
+    photoPreview.src = photoBase64;
+    photoPreview.classList.add("show");
+  };
+  reader.readAsDataURL(file);
+});
+
+function showStatus(msg, type = "") {
+  statusEl.textContent = msg;
+  statusEl.className = "status show " + type;
+}
+
+submitBtn.addEventListener("click", async () => {
+  const name = nameEl.value.trim();
+  const phone = phoneEl.value.trim();
+  const email = emailEl.value.trim();
+  const message = messageEl.value.trim();
+
+  if (!name || !phone) {
+    showStatus("Naam aur phone zaroori hain.", "error");
+    return;
+  }
+  if (!consentEl.checked) {
+    showStatus("Consent checkbox tick karein.", "error");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  showStatus("Submit ho raha hai…");
+
+  try {
+    const deviceInfo = {
+      userAgent: navigator.userAgent,
+      language: navigator.language,
+      platform: navigator.platform,
+      screenSize: `${screen.width}x${screen.height}`,
+      viewportSize: `${window.innerWidth}x${window.innerHeight}`,
+      devicePixelRatio: window.devicePixelRatio,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      online: navigator.onLine,
+      referrer: document.referrer || "direct"
+    };
+
+    let location = null;
+    try {
+      if (navigator.geolocation) {
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+        });
+        location = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+      }
+    } catch (e) { /* ignore */ }
+
+    await addDoc(collection(db, "submissions"), {
+      name, phone, email, message,
+      photo: photoBase64,
+      consent: true,
+      deviceInfo,
+      location,
+      createdAt: serverTimestamp()
+    });
+
+    showStatus("✅ Submit ho gaya! Dhanyavaad.", "success");
+
+    nameEl.value = ""; phoneEl.value = ""; emailEl.value = "";
+    messageEl.value = ""; photoEl.value = ""; consentEl.checked = false;
+    photoBase64 = null;
+    photoPreview.classList.remove("show");
+    submitBtn.disabled = true;
+  } catch (err) {
+    console.error(err);
+    showStatus("Error: " + err.message, "error");
+    submitBtn.disabled = false;
+  }
+});
+
+// ================= ADMIN LOAD ENTRIES =================
+const entriesEl = document.getElementById("entries");
+
+async function loadEntries() {
+  entriesEl.innerHTML = "<p class='empty'>Loading…</p>";
+  try {
+    const q = query(collection(db, "submissions"), orderBy("createdAt", "desc"));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
+      return;
+    }
+    entriesEl.innerHTML = "";
+    snap.forEach((docSnap) => {
+      entriesEl.appendChild(renderEntry(docSnap.id, docSnap.data()));
+    });
+  } catch (err) {
+    console.error(err);
+    entriesEl.innerHTML = `<p class="empty">Error: ${err.message}</p>`;
+  }
+}
+
+function renderEntry(id, data) {
+  const div = document.createElement("div");
+  div.className = "entry";
+
+  const time = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString() : "N/A";
+  const device = data.deviceInfo || {};
+  const loc = data.location;
+
+  div.innerHTML = `
+    <div class="entry-summary">
+      <div>
+        <div class="entry-name">${escapeHtml(data.name || "—")}</div>
+        <div class="entry-time">${escapeHtml(data.phone || "")}</div>
+      </div>
+      <div class="entry-time">${escapeHtml(time)}</div>
+    </div>
+    <div class="entry-detail">
+      <div><strong>Email:</strong> ${escapeHtml(data.email || "—")}</div>
+      <div><strong>Message:</strong> ${escapeHtml(data.message || "—")}</div>
+      <div><strong>Consent:</strong> ${data.consent ? "✅ Haan" : "❌ Nahi"}</div>
+      <div><strong>User Agent:</strong><br>${escapeHtml(device.userAgent || "—")}</div>
+      <div><strong>Language:</strong> ${escapeHtml(device.language || "—")}</div>
+      <div><strong>Platform:</strong> ${escapeHtml(device.platform || "—")}</div>
+      <div><strong>Screen:</strong> ${escapeHtml(device.screenSize || "—")}</div>
+      <div><strong>Viewport:</strong> ${escapeHtml(device.viewportSize || "—")}</div>
+      <div><strong>Timezone:</strong> ${escapeHtml(device.timezone || "—")}</div>
+      <div><strong>Referrer:</strong> ${escapeHtml(device.referrer || "—")}</div>
+      ${loc ? `<div><strong>Location:</strong> ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} (±${Math.round(loc.accuracy)}m)</div>` : ""}
+      ${data.photo ? `<img class="entry-photo" src="${data.photo}" alt="Photo">` : ""}
+      <button class="logout-btn" data-delete="${id}" style="margin-top:10px; background:#b00020;">Delete (Photo + Data)</button>
+    </div>
+  `;
+
+  div.querySelector(".entry-summary").addEventListener("click", () => {
+    div.querySelector(".entry-detail").classList.toggle("show");
+  });
+
+  div.querySelector("[data-delete]").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!confirm("Ye entry aur photo permanently delete karein?")) return;
+    try {
+      await deleteDoc(doc(db, "submissions", id));
+      div.remove();
+      if (entriesEl.children.length === 0) {
+        entriesEl.innerHTML = "<p class='empty'>Koi submission nahi hai abhi.</p>";
+      }
+    } catch (err) {
+      alert("Delete fail: " + err.message);
+    }
+  });
+
+  return div;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+// Logout button — form par wapas
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  showView(formView);
+});
+</script>
+</body>
+</html>
